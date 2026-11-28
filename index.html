@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>ჩემი უნარების ტესტი</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap">
+<style>
+  /* Layout: one centred column; intro -> one question per screen -> result with bars and growth tips */
+  :root {
+    --bg: #F4F6F8;
+    --surface: #FFFFFF;
+    --ink: #12202E;
+    --muted: #55677A;
+    --line: #D9E0E7;
+    --accent: #0B7A75;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #DDF1EF;
+    --warm: #B9741A;
+    --warm-soft: #FBEBD3;
+    --font: "Noto Sans Georgian", system-ui, "Sylfaen", "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1620; --surface: #16222F; --ink: #E8EEF4; --muted: #9AABBB; --line: #26384A;
+      --accent: #3CC4BC; --accent-ink: #06201F; --accent-soft: #11332F;
+      --warm: #F0B659; --warm-soft: #3A2C12; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1620; --surface: #16222F; --ink: #E8EEF4; --muted: #9AABBB; --line: #26384A;
+    --accent: #3CC4BC; --accent-ink: #06201F; --accent-soft: #11332F;
+    --warm: #F0B659; --warm-soft: #3A2C12; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.6;
+    padding-block: 20px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .06em; color: var(--muted); }
+  h1 { font-size: clamp(28px, 7vw, 38px); line-height: 1.2; margin: 0; font-weight: 800; text-wrap: balance; }
+  h2 { font-size: 22px; line-height: 1.3; margin: 0; font-weight: 700; text-wrap: balance; }
+  h3 { font-size: 17px; line-height: 1.35; margin: 0; font-weight: 700; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; min-width: 0; }
+  .stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  .btn {
+    font: inherit; font-weight: 700; cursor: pointer; border-radius: 10px; padding: 14px 20px; border: 1px solid transparent;
+    background: var(--accent); color: var(--accent-ink); min-height: 48px;
+  }
+  .btn:hover { filter: brightness(1.07); }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn.ghost:hover { border-color: var(--accent); }
+  .btn[disabled] { opacity: .4; cursor: not-allowed; filter: none; }
+  .btn:focus-visible, .opt:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  label { font-size: 14px; font-weight: 600; }
+  input[type=text] {
+    font: inherit; width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); min-height: 48px;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .chips li { font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .fact { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.4; }
+  .fact b { display: block; font-size: 20px; line-height: 1.2; }
+  @media (max-width: 480px) { .facts { grid-template-columns: 1fr; } }
+
+  /* quiz */
+  .progress-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .25s ease; }
+  .q-text { font-size: clamp(20px, 5vw, 24px); line-height: 1.4; font-weight: 700; text-wrap: balance; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 12px; text-align: left; width: 100%;
+    font: inherit; padding: 12px 14px; border-radius: 12px; cursor: pointer; background: var(--surface);
+    color: var(--ink); border: 1px solid var(--line); min-height: 52px;
+  }
+  .opt:hover { border-color: var(--accent); }
+  .opt .n {
+    width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
+    background: var(--bg); border: 1px solid var(--line); font-variant-numeric: tabular-nums;
+  }
+  .opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .opt[aria-pressed="true"] .n { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .quiz-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .hint { font-size: 13px; color: var(--muted); }
+
+  /* result */
+  .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .podium { grid-template-columns: 1fr; } }
+  .pod { border-radius: 12px; padding: 14px; background: var(--accent-soft); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+  .pod .pct { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .pod .nm { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 6px 12px; align-items: center; }
+  .row .nm { font-size: 15px; font-weight: 600; grid-column: 1 / -1; }
+  .row .pct { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .row .bar { height: 12px; }
+  .row.strong .bar > span { background: var(--accent); }
+  .row.grow .bar > span { background: var(--warm); }
+  .row.mid .bar > span { background: var(--muted); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; }
+  .tag.s { background: var(--accent-soft); }
+  .tag.g { background: var(--warm-soft); }
+  .grow-card { border-left: 4px solid var(--warm); }
+  .src { font-size: 13px; color: var(--muted); }
+  .src a { color: var(--accent); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .note { font-size: 14px; background: var(--warm-soft); border-radius: 10px; padding: 12px 14px; }
+  @media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+</style>
+
+</head>
+<body>
+<main class="wrap">
+  <header class="stack">
+    <div class="eyebrow">მე-10 კლასი · 21-ე საუკუნის უნარები</div>
+  </header>
+
+  <!-- ინტრო -->
+  <section id="intro" class="stack">
+    <h1>ჩემი ძლიერი და სუსტი მხარეები</h1>
+    <p class="muted">ტესტი გიჩვენებს, რომელ უნარებშია უკვე ძლიერი და რა ღირს განვითარება. შეკითხვები დაფუძნებულია მსოფლიო ეკონომიკური ფორუმის (WEF) 2025 წლის ანგარიშზე „The Future of Jobs“, რომელშიც 1000-ზე მეტი დამსაქმებელი 55 ქვეყნიდან ასახელებს, რა უნარები დასჭირდება მუშაკს 2030 წლამდე.</p>
+
+    <div class="card stack">
+      <h3>რას გაზომავს ტესტი</h3>
+      <ul class="chips" id="skillChips"></ul>
+      <div class="facts">
+        <div class="fact"><b>32</b>მოსაზრება, თითო უნარზე 4</div>
+        <div class="fact"><b>~8 წთ</b>საჭირო დრო</div>
+        <div class="fact"><b>1–5</b>შეაფასე, რამდენად გეხება</div>
+      </div>
+      <p class="muted" style="font-size:14px">სწორი და არასწორი პასუხები არ არსებობს. უპასუხე ისე, როგორც ჩვეულებრივ იქცევი და არა ისე, როგორც გინდა რომ იყო. პასუხები არსად ინახება, შედეგს მხოლოდ შენ ნახავ.</p>
+    </div>
+
+    <div class="stack">
+      <label for="nameInput">სახელი (არასავალდებულო)</label>
+      <input type="text" id="nameInput" maxlength="30" autocomplete="off" placeholder="მაგ.: ნინო">
+    </div>
+    <button class="btn" id="startBtn" type="button">დავიწყოთ</button>
+  </section>
+
+  <!-- ტესტი -->
+  <section id="quiz" class="stack" hidden>
+    <div class="stack" style="gap:8px">
+      <div class="progress-row"><span id="progText">კითხვა 1 / 32</span><span id="progPct">0%</span></div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar"><span style="width:0%"></span></div>
+    </div>
+    <div class="card stack">
+      <p class="muted" style="font-size:13px; font-weight:600">რამდენად გეხება ეს მოსაზრება?</p>
+      <p class="q-text" id="qText" aria-live="polite"></p>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="quiz-foot">
+      <button class="btn ghost" id="backBtn" type="button">← უკან</button>
+      <button class="btn" id="nextBtn" type="button" disabled>შემდეგი →</button>
+    </div>
+    <p class="hint">აირჩიე პასუხი და დააჭირე „შემდეგი“. კლავიშები 1–5 და Enter ასევე მუშაობს.</p>
+  </section>
+
+  <!-- შედეგი -->
+  <section id="result" class="stack" hidden>
+    <div class="stack" style="gap:6px">
+      <div class="eyebrow" id="resultEyebrow">შენი შედეგი</div>
+      <h1 id="resultTitle">შენი უნარების რუკა</h1>
+    </div>
+
+    <div class="card stack">
+      <h2>ყველაზე ძლიერი მხარეები</h2>
+      <div class="podium" id="podium"></div>
+    </div>
+
+    <div class="card stack">
+      <h2>ყველა უნარი</h2>
+      <div class="stack" id="allBars" style="gap:16px"></div>
+      <p class="hint">პროცენტი გვიჩვენებს, რამდენად ხშირად გეხება ამ უნარის აღმწერი მოსაზრებები: 0% ნიშნავს სულაც არა, 100% ყოველთვის.</p>
+    </div>
+
+    <div class="stack">
+      <h2>რა ღირს განვითარება</h2>
+      <div class="stack" id="growCards"></div>
+    </div>
+
+    <p class="note">ეს თვითშეფასებაა და არა ოფიციალური გამოცდა. შედეგი გეხმარება დაფიქრებაში, თუ რას მიაქციო ყურადღება, მაგრამ ვერ განსაზღვრავს შენს შესაძლებლობებს. უნარები ივარჯიშება და მათი გაუმჯობესება შესაძლებელია.</p>
+
+    <div class="actions">
+      <button class="btn" id="copyBtn" type="button">შედეგის კოპირება</button>
+      <button class="btn ghost" id="retryBtn" type="button">თავიდან გავიარო</button>
+    </div>
+    <p class="hint" id="copyMsg" aria-live="polite"></p>
+
+    <p class="src">წყარო: World Economic Forum, <a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/" target="_blank" rel="noopener">The Future of Jobs Report 2025</a>. პროცენტები გვიჩვენებს დამსაქმებლების წილს, რომლებიც უნარს ძირითადად მიიჩნევენ.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  var SKILLS = [
+    {
+      id: "analytical", name: "ანალიტიკური აზროვნება", wef: "WEF-ის 2025 წლის ანგარიშში ეს ყველაზე მოთხოვნადი უნარია: დამსაქმებლების დაახლოებით 69% მას ძირითადად მიიჩნევს.",
+      tip: "ყოველდღიურ საკითხზე სამჯერ ზედიზედ დაუსვი თავს კითხვა „რატომ?“ და ჩაიწერე მიზეზები. ამოხსენი ლოგიკური ამოცანები ან სცადე მონაცემების ცხრილში დალაგება და შედარება.",
+      items: [
+        "რთულ ამოცანას პატარა ნაწილებად ვყოფ.",
+        "ინფორმაციის დაჯერებამდე ვამოწმებ, აქვს თუ არა მას მტკიცებულება.",
+        "პრობლემის შედეგზე კი არა, მიზეზზე ვფიქრობ.",
+        "გადაწყვეტილების მიღებამდე რამდენიმე ვარიანტს ვადარებ."
+      ]
+    },
+    {
+      id: "creative", name: "შემოქმედებითი აზროვნება", wef: "დამსაქმებლების დაახლოებით 57% მას ძირითად უნარად ასახელებს და 2030 წლამდე მისი მნიშვნელობა კიდევ გაიზრდება.",
+      tip: "კვირაში ერთხელ აირჩიე ჩვეულებრივი ნივთი და მოიფიქრე მისთვის 10 უჩვეულო გამოყენება. სცადე პატარა პროექტი, რომელსაც მზა ინსტრუქცია არ ექნება.",
+      items: [
+        "ახალი იდეები მომდის ისეთ საკითხებზეც, რომლებზეც არავის უთხოვია.",
+        "ერთსა და იმავე ამოცანას რამდენიმე განსხვავებული გზით ვცდილობ გადაჭრას.",
+        "მომწონს სხვადასხვა სფეროს იდეების შერწყმა.",
+        "შეცდომას ვუყურებ, როგორც ახალი იდეის გამოცდის ნაწილს."
+      ]
+    },
+    {
+      id: "resilience", name: "გამძლეობა, მოქნილობა და ადაპტაცია", wef: "დამსაქმებლების დაახლოებით 67% მას ძირითად უნარად ასახელებს. ეს მეორე ადგილია და ბოლო წლებში მნიშვნელობა მკვეთრად გაიზარდა.",
+      tip: "წარუმატებლობის შემდეგ ჩაიწერე სამი რამ: რა მოხდა, რა ვისწავლე, რას შევცვლი. ხანდახან გააკეთე რამე ახალი, მაგალითად შეუერთდი ახალ წრეს ან აქტივობას.",
+      items: [
+        "წარუმატებლობის შემდეგ სწრაფად ვუბრუნდები საქმეს.",
+        "როცა გეგმა იცვლება, სწრაფად ვეგუები ახალ სიტუაციას.",
+        "სტრესულ მომენტშიც შემიძლია დავმშვიდდე და ვიფიქრო.",
+        "ახალ გარემოსა და ახალ ადამიანებთან ადაპტაცია ჩემთვის რთული არ არის."
+      ]
+    },
+    {
+      id: "leadership", name: "ლიდერობა და სოციალური გავლენა", wef: "დამსაქმებლების დაახლოებით 61% მას ძირითად უნარად ასახელებს. ეს მესამე ადგილია.",
+      tip: "აიღე სკოლაში პატარა პასუხისმგებლობა: პროექტის კოორდინატორის ან კლუბის წევრის როლი. ივარჯიშე აზრის გამოთქმაში ორწუთიან მოკლე პრეზენტაციებზე.",
+      items: [
+        "ჯგუფურ საქმეში ხშირად ვიღებ ინიციატივას.",
+        "შემიძლია სხვები არგუმენტებით დავარწმუნო.",
+        "როცა ჯგუფი დაბნეულია, ვეხმარები გეგმის შედგენაში.",
+        "არ მეშინია საკუთარი აზრის საჯაროდ გამოთქმა."
+      ]
+    },
+    {
+      id: "selfaware", name: "მოტივაცია და თვითცნობიერება", wef: "დამსაქმებლების დაახლოებით 52% მას ძირითად უნარად ასახელებს.",
+      tip: "ჩაიწერე სამი მიზანი: ერთი ამ სასწავლო წლისთვის და ორი უფრო შორეული. ყოველი კვირის ბოლოს მოკლედ ჩაინიშნე, რა გამოგივიდა და რა გაგიჭირდა.",
+      items: [
+        "ვიცი, რა მომწონს და რა გამომდის კარგად.",
+        "საკუთარი მიზნები მაქვს და მათკენ ნაბიჯებს ვდგამ მაშინაც, როცა არავინ მაიძულებს.",
+        "ვამჩნევ, როდის ვარ დაღლილი ან გაღიზიანებული და ვიცი, რა მეხმარება.",
+        "საკუთარ ძლიერ და სუსტ მხარეებს გულწრფელად ვაფასებ."
+      ]
+    },
+    {
+      id: "empathy", name: "ემპათია და აქტიური მოსმენა", wef: "დამსაქმებლების დაახლოებით 50% მას ძირითად უნარად ასახელებს.",
+      tip: "საუბრისას სანამ საკუთარ აზრს იტყვი, გაიმეორე შენი სიტყვებით, რა გაიგე. ასე ნაკლები გაუგებრობა მოდის და მოსაუბრე გრძნობს, რომ უსმენენ.",
+      items: [
+        "როცა მეგობარი მელაპარაკება, ბოლომდე ვუსმენ და არ ვაწყვეტინებ.",
+        "ადვილად ვამჩნევ, როდის არის ჩემ გარშემო ვინმე ცუდ ხასიათზე.",
+        "შემიძლია სხვისი თვალით შევხედო სიტუაციას მაშინაც, როცა არ ვეთანხმები.",
+        "კამათში ჯერ ვცდილობ გავიგო, რას გულისხმობს მეორე მხარე."
+      ]
+    },
+    {
+      id: "curiosity", name: "ცნობისმოყვარეობა და მუდმივი სწავლა", wef: "დამსაქმებლების დაახლოებით 50% მას ძირითად უნარად ასახელებს და 2030 წლამდე მისი მნიშვნელობა გაიზრდება.",
+      tip: "კვირაში ერთი თემა აირჩიე, რომელიც სკოლაში არ გისწავლია, და 20 წუთი დაუთმე მას (ვიდეო, სტატია, ონლაინ კურსი). ჩაინიშნე კითხვები, რომლებიც გაგიჩნდა.",
+      items: [
+        "სკოლის პროგრამის გარეთაც ვსწავლობ რაღაც ახალს.",
+        "როცა რამე არ მესმის, ვეძებ პასუხს და არ ვჩერდები.",
+        "მომწონს ახალი ჰობის ან უნარის დაწყება.",
+        "საგანმანათლებლო მასალას (წიგნს, ვიდეოს, პოდკასტს) საკუთარი სურვილით ვკითხულობ ან ვუყურებ."
+      ]
+    },
+    {
+      id: "tech", name: "ტექნოლოგიური წიგნიერება", wef: "ტექნოლოგიური წიგნიერება WEF-ის მიხედვით ერთ-ერთი ყველაზე სწრაფად მზარდი უნარია, ხელოვნურ ინტელექტთან და კიბერუსაფრთხოებასთან ერთად.",
+      tip: "ისწავლე ერთი ახალი ციფრული ინსტრუმენტი: ცხრილები, პრეზენტაციები ან პროგრამირების საფუძვლები. გაიარე წესები პაროლების უსაფრთხოებასა და ინფორმაციის გადამოწმებაზე.",
+      items: [
+        "კომპიუტერთან, ტელეფონთან და პროგრამებთან თავისუფლად ვმუშაობ.",
+        "ახალი აპლიკაცია ან პროგრამა სწრაფად მესმის.",
+        "ვიცი, როგორ დავიცვა პაროლები და პირადი მონაცემები ინტერნეტში.",
+        "ხელოვნური ინტელექტის ინსტრუმენტებს სასწავლო მიზნით ვიყენებ და მათ პასუხებს ვამოწმებ."
+      ]
+    }
+  ];
+
+  var SCALE = ["სულაც არ მეხება", "იშვიათად მეხება", "ზოგჯერ მეხება", "ხშირად მეხება", "ძალიან ზუსტად მეხება"];
+
+  // კითხვების რიგი: უნარები მონაცვლეობს, რომ ერთი თემა ზედიზედ არ მოვიდეს
+  var QUESTIONS = [];
+  for (var i = 0; i < 4; i++) {
+    for (var s = 0; s < SKILLS.length; s++) {
+      QUESTIONS.push({ skill: s, text: SKILLS[s].items[i] });
+    }
+  }
+  var TOTAL = QUESTIONS.length;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var answers = new Array(TOTAL);
+  var cur = 0;
+  var userName = "";
+  var advanceTimer = null;
+  var lastText = "";
+
+  function show(which) {
+    ["intro", "quiz", "result"].forEach(function (id) { $(id).hidden = (id !== which); });
+    window.scrollTo(0, 0);
+  }
+
+  // ინტრო: უნარების ჩიპები
+  SKILLS.forEach(function (sk) {
+    var li = document.createElement("li");
+    li.textContent = sk.name;
+    $("skillChips").appendChild(li);
+  });
+
+  // პასუხის ღილაკები
+  var optButtons = [];
+  SCALE.forEach(function (label, idx) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.setAttribute("aria-pressed", "false");
+    var n = document.createElement("span");
+    n.className = "n";
+    n.textContent = String(idx + 1);
+    var t = document.createElement("span");
+    t.textContent = label;
+    b.appendChild(n);
+    b.appendChild(t);
+    b.addEventListener("click", function () { choose(idx + 1); });
+    $("opts").appendChild(b);
+    optButtons.push(b);
+  });
+
+  function renderQuestion() {
+    var q = QUESTIONS[cur];
+    $("qText").textContent = q.text;
+    $("progText").textContent = "კითხვა " + (cur + 1) + " / " + TOTAL;
+    var pct = Math.round((cur / TOTAL) * 100);
+    $("progPct").textContent = pct + "%";
+    $("progBar").setAttribute("aria-valuenow", String(pct));
+    $("progBar").firstElementChild.style.width = pct + "%";
+    optButtons.forEach(function (b, i) {
+      b.setAttribute("aria-pressed", answers[cur] === i + 1 ? "true" : "false");
+    });
+    $("backBtn").style.visibility = cur === 0 ? "hidden" : "visible";
+    updateNext();
+  }
+
+  function updateNext() {
+    var btn = $("nextBtn");
+    btn.disabled = !answers[cur];
+    btn.textContent = cur === TOTAL - 1 ? "შედეგის ნახვა" : "შემდეგი →";
+  }
+
+  function choose(value) {
+    answers[cur] = value;
+    optButtons.forEach(function (b, i) {
+      b.setAttribute("aria-pressed", value === i + 1 ? "true" : "false");
+    });
+    updateNext();
+  }
+
+  function goNext() {
+    if (!answers[cur]) return;
+    if (cur < TOTAL - 1) {
+      cur++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+  $("nextBtn").addEventListener("click", goNext);
+
+  function compute() {
+    var sums = SKILLS.map(function () { return 0; });
+    QUESTIONS.forEach(function (q, i) { sums[q.skill] += answers[i] || 1; });
+    var list = SKILLS.map(function (sk, i) {
+      return { idx: i, skill: sk, pct: Math.round(((sums[i] - 4) / 16) * 100) };
+    });
+    list.sort(function (a, b) { return b.pct - a.pct || a.idx - b.idx; });
+    return list;
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function showResult() {
+    var list = compute();
+    var top = list.slice(0, 3);
+    var low = list.slice(-3).reverse(); // ყველაზე სუსტი პირველი
+    var topIds = top.map(function (x) { return x.idx; });
+    var lowIds = low.map(function (x) { return x.idx; });
+
+    $("resultEyebrow").textContent = userName ? userName + ", ეს არის შენი შედეგი" : "შენი შედეგი";
+    $("resultTitle").textContent = "შენი უნარების რუკა";
+
+    var pod = $("podium");
+    pod.textContent = "";
+    top.forEach(function (x, i) {
+      var d = el("div", "pod");
+      d.appendChild(el("span", "pct", x.pct + "%"));
+      d.appendChild(el("span", "nm", x.skill.name));
+      d.appendChild(el("span", "hint", (i + 1) + " ადგილი"));
+      pod.appendChild(d);
+    });
+
+    var bars = $("allBars");
+    bars.textContent = "";
+    list.forEach(function (x) {
+      var kind = topIds.indexOf(x.idx) > -1 ? "strong" : (lowIds.indexOf(x.idx) > -1 ? "grow" : "mid");
+      var r = el("div", "row " + kind);
+      var nm = el("div", "nm", x.skill.name + " ");
+      if (kind === "strong") nm.appendChild(el("span", "tag s", "ძლიერი მხარე"));
+      if (kind === "grow") nm.appendChild(el("span", "tag g", "განსავითარებელი"));
+      var bar = el("div", "bar");
+      var fill = el("span");
+      fill.style.width = x.pct + "%";
+      bar.appendChild(fill);
+      r.appendChild(nm);
+      r.appendChild(bar);
+      r.appendChild(el("div", "pct", x.pct + "%"));
+      bars.appendChild(r);
+    });
+
+    var grow = $("growCards");
+    grow.textContent = "";
+    low.forEach(function (x) {
+      var c = el("div", "card grow-card stack");
+      c.appendChild(el("h3", "", x.skill.name + " · " + x.pct + "%"));
+      c.appendChild(el("p", "", x.skill.tip));
+      c.appendChild(el("p", "hint", x.skill.wef));
+      grow.appendChild(c);
+    });
+
+    var lines = [];
+    lines.push((userName ? userName + " - " : "") + "ჩემი უნარების ტესტის შედეგი (WEF, 21-ე საუკუნის უნარები)");
+    list.forEach(function (x) { lines.push(x.skill.name + ": " + x.pct + "%"); });
+    lines.push("ძლიერი მხარეები: " + top.map(function (x) { return x.skill.name; }).join(", "));
+    lines.push("განსავითარებელი: " + low.map(function (x) { return x.skill.name; }).join(", "));
+    lastText = lines.join("\n");
+
+    $("copyMsg").textContent = "";
+    show("result");
+  }
+
+  $("startBtn").addEventListener("click", function () {
+    userName = $("nameInput").value.trim();
+    answers = new Array(TOTAL);
+    cur = 0;
+    renderQuestion();
+    show("quiz");
+  });
+
+  $("backBtn").addEventListener("click", function () {
+    if (advanceTimer || cur === 0) return;
+    cur--;
+    renderQuestion();
+  });
+
+  $("retryBtn").addEventListener("click", function () {
+    answers = new Array(TOTAL);
+    cur = 0;
+    show("intro");
+  });
+
+  $("copyBtn").addEventListener("click", function () {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = lastText;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      $("copyMsg").textContent = ok ? "შედეგი დაკოპირდა." : "ვერ დაკოპირდა. მონიშნე ტექსტი ხელით ან გადაიღე ეკრანის სურათი.";
+    }
+    try {
+      navigator.clipboard.writeText(lastText).then(function () {
+        $("copyMsg").textContent = "შედეგი დაკოპირდა.";
+      }, fallback);
+    } catch (e) { fallback(); }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if ($("quiz").hidden) return;
+    if (e.key >= "1" && e.key <= "5") { choose(parseInt(e.key, 10)); }
+    else if (e.key === "Enter" && document.activeElement && document.activeElement.tagName !== "BUTTON") { goNext(); }
+  });
+})();
+</script>
+
+</body>
+</html>
